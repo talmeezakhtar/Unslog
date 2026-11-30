@@ -1,3 +1,5 @@
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import { ArrowDown, ArrowRight, ChevronRight, Code, KeyRound, Lock, Send, Sparkles } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Logo } from '../components/Logo';
@@ -5,6 +7,8 @@ import { NIGHT_SHIFT, PipelineStory } from '../components/PipelineStory';
 import { canRender3d, useStage } from '../components/three/stage';
 import { BOARD_SAMPLE, LANES, type BoardCard } from '../components/landing/board';
 import { CITIES } from '../components/landing/cities';
+import { HERO_SAMPLES } from '../components/landing/heroSamples';
+import { LaptopSection } from '../components/landing/LaptopSection';
 
 
 const HeroScene = lazy(() => import('../components/landing/HeroScene'));
@@ -13,16 +17,6 @@ const BoardScene = lazy(() => import('../components/landing/BoardScene'));
 const MapScene = lazy(() => import('../components/landing/MapScene'));
 
 const GITHUB = 'https://github.com/talmeezakhtar/Unslog';
-
-/** Picked postings in the hero show one of these (sample titles, not live data). */
-const HERO_SAMPLES = [
-  ['Senior Backend Developer', 'Dubai', 88],
-  ['Product Designer', 'Dubai', 74],
-  ['Data Engineer', 'Abu Dhabi', 81],
-  ['Full Stack Engineer', 'Dubai', 84],
-  ['DevOps Engineer', 'Sharjah', 69],
-  ['iOS Developer', 'Dubai', 77],
-] as const;
 
 const CHAPTERS = [
   { id: 'top', label: '03:00' },
@@ -64,6 +58,18 @@ function useScrollClock() {
     };
   }, []);
   return time;
+}
+
+/** Weighted, smooth scrolling for the story page (not the app). Off when reduced motion is on;
+ *  in-page links glide too, stopping clear of the sticky nav. */
+function useSmoothScroll() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.11, anchors: { offset: -72 } });
+    // Dev only: lets browser tests jump straight to a scroll position.
+    if (import.meta.env.DEV) (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    return () => lenis.destroy();
+  }, []);
 }
 
 function useActiveChapter() {
@@ -321,6 +327,7 @@ export function Landing({ onGetStarted, onSignIn, account }: { onGetStarted: () 
   const cta = signedIn ? 'Open your room' : 'Start free';
   const [can3d] = useState(canRender3d);
   useStage(can3d);
+  useSmoothScroll();
 
   return (
     <div className="landing">
@@ -363,6 +370,7 @@ export function Landing({ onGetStarted, onSignIn, account }: { onGetStarted: () 
         <Hero onStart={onGetStarted} can3d={can3d} cta={cta} />
         <PipelineStory steps={NIGHT_SHIFT} fallback={<StepsGrid />} />
         <Sunrise />
+        <LaptopSection />
 
         <Section id="morning" eyebrow="08:00 · your morning" title="Clear your morning in under a minute." intro="This is what you wake up to. Try it with five sample jobs: drag a card right to save it, left to pass, or use the buttons (S and X work too).">
           <WhenNear minHeight={380}>

@@ -103,11 +103,19 @@ export function ErrorBox({ error }: { error: string | null }) {
   );
 }
 
+/** Placeholder rows shaped like the list rows they stand in for (a score chip and two lines of
+ *  text), with the shimmer sweeping down them one after another. */
 export function Loading({ rows = 3 }: { rows?: number }) {
   return (
-    <div aria-busy="true" aria-label="Loading" style={{ display: 'grid', gap: 12 }}>
+    <div aria-busy="true" aria-label="Loading" className="skeleton-list">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="skeleton" style={{ height: 56 }} />
+        <div key={i} className="skeleton-row" style={{ ['--i' as string]: i }}>
+          <div className="skeleton skeleton-chip" />
+          <div className="skeleton-lines">
+            <div className="skeleton skeleton-line" style={{ width: `${72 - (i % 3) * 12}%` }} />
+            <div className="skeleton skeleton-line skeleton-line-short" />
+          </div>
+        </div>
       ))}
     </div>
   );

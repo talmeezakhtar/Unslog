@@ -86,11 +86,11 @@ export function Jobs() {
         <ErrorBox error={feed.error ?? act.error} />
         {feed.loading ? (
           <Loading rows={6} />
-        ) : feed.data!.rows.length === 0 ? (
+        ) : !feed.data ? null /* the error box above says what went wrong */ : feed.data.rows.length === 0 ? (
           <Empty title="No jobs match these filters">Try a lower minimum score or another city.</Empty>
         ) : (
           <ul className="list">
-            {feed.data!.rows.map((m) => (
+            {feed.data.rows.map((m) => (
               <li key={m.id}>
                 <JobRow
                   match={m}

@@ -253,9 +253,10 @@ function useSceneColors() {
 }
 
 function Rig() {
-  const far = useNarrowFactor(1.3);
+  // Tuned for the full-width stage (about 1.15:1); narrower views step back to keep it all in.
+  const far = useNarrowFactor(1.15);
   useFrame(({ camera, pointer }) => {
-    camera.position.z += (10.5 * far - camera.position.z) * 0.2;
+    camera.position.z += (9.2 * far - camera.position.z) * 0.2;
     camera.position.x += (-0.4 + pointer.x * 0.7 - camera.position.x) * 0.05;
     camera.position.y += (pointer.y * 0.4 - camera.position.y) * 0.05;
     camera.lookAt(-0.4, 0, 0);

@@ -1,12 +1,10 @@
 import { ArrowLeft, Loader, Mail } from 'lucide-react';
-import { lazy, Suspense, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Logo } from '../components/Logo';
-import { canRender3d, useStage } from '../components/three/stage';
+import { SilkBackground } from '../components/ui/silk-background';
 import { Link, usePath } from '../lib/router';
 import { rememberReturnTo } from '../lib/return-to';
 import { isConfigured, signInWithGmail, supabase } from '../lib/supabase';
-
-const HeroScene = lazy(() => import('../components/landing/HeroScene'));
 
 /** Google's own mark, in its own colours (used only on the "Continue with Google" button). */
 function GoogleMark() {
@@ -20,10 +18,8 @@ function GoogleMark() {
   );
 }
 
-/** Sign in over the same night city as the landing page: a one-time email link, or Google. */
+/** Sign in over night silk: a one-time email link, or Google. */
 export function SignIn() {
-  const [can3d] = useState(canRender3d);
-  useStage(can3d);
   const path = usePath();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
@@ -51,11 +47,9 @@ export function SignIn() {
 
   return (
     <div className="signin" data-theme="night">
-      {can3d && (
-        <Suspense fallback={null}>
-          <HeroScene className="signin-view" onPick={() => {}} />
-        </Suspense>
-      )}
+      <div className="signin-view" aria-hidden="true">
+        <SilkBackground />
+      </div>
       <div className="hero-scrim" aria-hidden="true" />
       <header className="signin-top">
         <Link to="/" className="brand">
@@ -103,7 +97,7 @@ export function SignIn() {
               </div>
               <button type="submit" className="btn btn-primary btn-hero" disabled={!isConfigured || sending}>
                 {sending ? <Loader size={18} className="spin" aria-hidden="true" /> : <Mail size={18} aria-hidden="true" />}
-                {sending ? 'Sending…' : 'Email me a sign-in link'}
+                {sending ? <span className="shimmer-text shimmer-on-action">Sending…</span> : 'Email me a sign-in link'}
               </button>
             </form>
             {error && (

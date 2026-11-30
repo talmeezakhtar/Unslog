@@ -171,7 +171,7 @@ export function Onboarding({ initial, onDone }: { initial: Partial<Draft> | null
                 <span />
               )}
               <button type="submit" className="btn btn-primary btn-hero" disabled={save.busy}>
-                {last ? (save.busy ? 'Saving…' : d.cv_text?.trim() ? 'Finish' : 'Skip and finish') : 'Continue'} <ArrowRight size={18} aria-hidden="true" />
+                {last ? (save.busy ? <span className="shimmer-text shimmer-on-action">Saving…</span> : d.cv_text?.trim() ? 'Finish' : 'Skip and finish') : 'Continue'} <ArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
           </form>

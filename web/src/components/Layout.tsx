@@ -10,7 +10,7 @@ import { supabase } from '../lib/supabase';
 import { ThemeToggle, useTheme } from '../lib/theme';
 import { Logo } from './Logo';
 import { STATIONS, stationFor } from './room/stations';
-import { canRender3d, useStage } from './three/stage';
+import { canRender3d } from './three/stage';
 
 const RoomScene = lazy(() => import('./room/RoomScene'));
 const FOCUS_KEY = 'unslog-focus';
@@ -51,7 +51,6 @@ export function Layout({ children, email }: { children: ReactNode; email: string
   const usage = useAsync(aiUsageToday, [path]);
   const [theme] = useTheme();
   const [room, canRoom, toggleRoom] = useRoom();
-  useStage(room);
   const station = stationFor(path);
   const dueCount = due.data?.length ?? 0;
   // The room's own data; `live` so it refreshes whenever the page in the panel changes something.

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { SplitFlapLoader } from './components/SplitFlapLoader';
 import { Empty, Loading } from './components/ui';
 import { captureGmailConnection, profile as fetchProfile } from './lib/api';
 import { ToastProvider, useAsync } from './lib/hooks';
@@ -99,17 +100,17 @@ export function App() {
   // refreshing the page.
   const needsOnboarding = !DEMO && !pastWelcome && !loadedProfile.data?.full_name;
 
-  if (session === undefined) return null;
+  if (session === undefined) return <SplitFlapLoader />;
   return (
     <RouterProvider>
       <StageProvider>
         <ToastProvider>
-          <Suspense fallback={null}>
+          <Suspense fallback={<SplitFlapLoader />}>
             {!session ? (
               <SignedOut />
             ) : (
               <SignedIn email={session.user.email ?? null}>
-                {loadedProfile.loading ? null : needsOnboarding ? (
+                {loadedProfile.loading ? <SplitFlapLoader caption="Opening your room" /> : needsOnboarding ? (
                   <Onboarding initial={loadedProfile.data} onDone={() => setPastWelcome(true)} />
                 ) : (
                   <Layout email={session.user.email ?? null}>
