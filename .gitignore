@@ -11,3 +11,6 @@ pipeline/test/fixtures/private/
 # Supabase CLI local state
 supabase/.branches
 supabase/.temp
+
+# Raw downloaded 3D models (large). Compressed copies go in web/public/models.
+web/models-src/

@@ -76,7 +76,7 @@ a:hover { text-decoration-thickness: 2px; }
 .app-room { justify-items: start; }
 .app-room .app-top { background: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .app-room .app-panel {
-  width: min(860px, 58vw); padding: var(--space-6); border-radius: calc(var(--radius-lg) + 8px);
+  width: min(780px, 50vw); padding: var(--space-6); border-radius: calc(var(--radius-lg) + 8px);
   background: color-mix(in srgb, var(--ground) 90%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--line); box-shadow: var(--shadow);
 }
@@ -340,6 +340,13 @@ tr:last-child td { border-bottom: 0; }
   animation: skeleton-shimmer 1.6s ease-in-out infinite;
 }
 @keyframes skeleton-shimmer { to { transform: translateX(100%); } }
+.skeleton-list { display: grid; gap: 12px; }
+.skeleton-row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) 0; }
+.skeleton-row .skeleton::after { animation-delay: calc(var(--i, 0) * 120ms); }
+.skeleton-chip { flex: none; width: 44px; height: 36px; min-height: 0; border-radius: 10px; }
+.skeleton-lines { flex: 1; display: grid; gap: 8px; }
+.skeleton-line { height: 12px; min-height: 0; border-radius: 6px; }
+.skeleton-line-short { width: 38%; height: 10px; }
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; } }
 
 /* ---------- Toasts: frosted cards, stacked bottom-right, one accent per variant ---------- */
@@ -443,6 +450,7 @@ tr:last-child td { border-bottom: 0; }
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html.lenis { scroll-behavior: auto; } /* Lenis does the smoothing on the landing page */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 @theme inline {
@@ -531,8 +539,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .story { position: relative; }
 .story-sticky {
   position: sticky; top: 0; height: 100dvh;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: var(--space-6);
-  max-width: 1240px; margin: 0 auto; padding: 0 var(--space-6);
+  display: grid; grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1.7fr); align-items: center; gap: var(--space-6);
+  /* Full width: the scene is the point of this section, so it gets the room. */
+  max-width: none; margin: 0; padding: 0 120px 0 max(var(--space-6), 5vw); /* right: clear of the chapter rail */
 }
 .story-copy { display: grid; gap: var(--space-5); }
 .story-copy h2 { font-size: var(--text-xl); }
@@ -541,7 +550,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .story-steps li.is-active { opacity: 1; border-top-color: var(--action); }
 .story-steps h3 { font-size: var(--text-lg); }
 .story-num { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--action-text); padding-top: 4px; }
-.story-canvas { height: min(72dvh, 640px); min-width: 0; }
+.story-canvas { height: min(90dvh, 900px); min-width: 0; }
 .story-view { width: 100%; height: 100%; }
 @media (max-width: 780px) {
   .story-sticky { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: start; gap: var(--space-3); padding: calc(64px + var(--space-4)) var(--space-4) var(--space-4); }
@@ -610,8 +619,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .hero-view { position: absolute; inset: 0; }
 /* Keeps the headline readable over the 3D city: sits above the canvas, below the copy. */
 .hero-scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(90deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 88%, transparent) 30%, transparent 58%); }
-@media (max-width: 900px) { .hero-scrim { background: linear-gradient(180deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 85%, transparent) 55%, transparent 80%); } }
+  background: linear-gradient(90deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 92%, transparent) 36%, color-mix(in srgb, var(--ground) 55%, transparent) 50%, transparent 66%); }
+/* Mid widths: the copy is wider than the clear left side, so the shade reaches further. */
+@media (min-width: 901px) and (max-width: 1280px) { .hero-scrim { background: linear-gradient(90deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 90%, transparent) 46%, transparent 78%); } }
+@media (max-width: 900px) { .hero-scrim { background: linear-gradient(180deg, var(--ground) 0%, color-mix(in srgb, var(--ground) 92%, transparent) 64%, transparent 94%); } }
 .hero-copy { position: relative; z-index: 3; max-width: 640px; display: grid; gap: var(--space-4); pointer-events: none; }
 .hero-copy a, .hero-copy button { pointer-events: auto; }
 .hero h1 { font-size: clamp(2.6rem, 6vw, var(--text-3xl)); line-height: 1.02; letter-spacing: -0.03em; font-weight: 750; text-wrap: balance; }
@@ -658,6 +669,13 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 @keyframes sun-rise { from { transform: translateY(160px) scale(0.8); } to { transform: translateY(-120px) scale(1.15); } }
 
 /* Morning blocks */
+/* 08:00, open the lid: pinned for two screens while the laptop opens and the camera moves in. */
+.reveal { position: relative; height: 260dvh; background: radial-gradient(80% 60% at 70% 40%, oklch(0.93 0.05 70 / 0.7), transparent 70%), var(--ground); }
+.reveal-sticky { position: sticky; top: 0; height: 100dvh; display: grid; grid-template-columns: minmax(280px, 0.62fr) minmax(0, 1.7fr); align-items: center; gap: var(--space-5); padding: 0 120px 0 max(var(--space-6), 5vw); overflow: hidden; }
+.reveal-copy { display: grid; gap: var(--space-3); max-width: 460px; opacity: calc(1 - var(--p, 0) * 1.8); transform: translateY(calc(var(--p, 0) * -48px)); }
+.reveal-copy h2 { font-size: clamp(2rem, 4vw, var(--text-2xl)); letter-spacing: -0.025em; line-height: 1.06; text-wrap: balance; }
+.reveal-canvas { height: 100dvh; min-width: 0; } /* its own column: the shared canvas draws over the page, so the scene can't sit behind text */
+.reveal-view { width: 100%; height: 100%; }
 .block { padding: var(--space-8) var(--space-6); display: grid; gap: var(--space-6); justify-items: center; }
 .block-head { display: grid; gap: var(--space-3); text-align: center; justify-items: center; max-width: 720px; }
 .block-head h2, .final h2 { font-size: clamp(2rem, 4.4vw, var(--text-2xl)); letter-spacing: -0.025em; line-height: 1.08; text-wrap: balance; }
@@ -721,6 +739,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
    ====================================================================== */
 .signin, .onboard { position: relative; min-height: 100dvh; display: grid; align-items: center; padding: 96px var(--space-6) var(--space-7); background: var(--ground); overflow: hidden; }
 .signin-view, .onboard-view { position: absolute; inset: 0; }
+/* Sign-in: the card sits in the middle of the silk, with a soft shade just behind it
+   (instead of the hero's left-hand shade) so the cloth shows all the way round. */
+.signin { justify-items: center; }
+.signin .hero-scrim { background: radial-gradient(48% 62% at 50% 50%, color-mix(in srgb, var(--ground) 70%, transparent), transparent 72%); }
 .signin-top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-6); }
 .signin-top .brand { padding: 0; color: var(--ink); }
 .signin-card {
@@ -764,3 +786,46 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .board-flat.visually-hidden:focus-within { position: static; width: auto; height: auto; clip: auto; overflow: visible; white-space: normal; margin-top: var(--space-4); }
 .landing-account { color: var(--ink-muted); max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 560px) { .landing-account { display: none; } }
+
+/* ---------- Loading: split-flap screen, room progress, shimmer ---------- */
+.flap-loader { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: var(--space-5);
+  background: radial-gradient(55% 45% at 50% 52%, oklch(0.23 0.045 265), var(--ground)); color: var(--ink);
+  opacity: 0; animation: fade-in 260ms ease-out 140ms forwards; } /* the delay stops a fast load flashing it */
+@keyframes fade-in { to { opacity: 1; } }
+.flap-row { display: flex; gap: 6px; perspective: 700px; }
+.flap { --h: clamp(64px, 10vw, 104px); position: relative; width: calc(var(--h) * 0.66); height: var(--h);
+  font: 700 calc(var(--h) * 0.62) / 1 var(--font-mono); color: #f3eee2; filter: drop-shadow(0 10px 18px oklch(0 0 0 / 0.45)); }
+.flap-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: linear-gradient(#22262f, #1a1d24); }
+.flap-top { top: 0; border-radius: 7px 7px 0 0; }
+.flap-bottom { top: 50%; border-radius: 0 0 7px 7px; background: linear-gradient(#16181e, #1d2028); }
+.flap-ch { display: block; height: var(--h); line-height: var(--h); text-align: center; }
+.flap-bottom .flap-ch { margin-top: calc(var(--h) / -2); }
+/* The hinge gap across the middle of every module. */
+.flap::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: #07080b; z-index: 3; }
+.flap-leaf { position: absolute; left: 0; right: 0; top: 0; height: 50%; transform-origin: 50% 100%; transform-style: preserve-3d; z-index: 2;
+  animation: flap-fall 76ms ease-in forwards; }
+.flap-leaf > .flap-half { top: 0; height: 100%; backface-visibility: hidden; }
+.flap-leaf > .flap-back { transform: rotateX(180deg); border-radius: 0 0 7px 7px; }
+@keyframes flap-fall { from { transform: rotateX(0deg); } to { transform: rotateX(-180deg); } }
+.flap-caption { font-family: var(--font-mono); font-size: var(--text-sm); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* Text that a soft band of light sweeps across while something is in progress. */
+.shimmer-text { color: var(--ink-muted); background: linear-gradient(100deg, var(--ink-muted) 40%, var(--ink) 50%, var(--ink-muted) 60%) 0 0 / 250% 100% repeat-x; /* repeats so no part of the text is ever left without colour */
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer-sweep 2.2s linear infinite; }
+/* On an orange button: dark ink with a lighter sweep, so it still reads on the fill. */
+.shimmer-on-action { background-image: linear-gradient(100deg, var(--action-ink) 40%, oklch(0.45 0.08 50) 50%, var(--action-ink) 60%); }
+@keyframes shimmer-sweep { from { background-position: 0 0; } to { background-position: -250% 0; } }
+
+/* Room: models arriving. An envelope in the corner with the letter rising out as they load. */
+.room-loader { position: absolute; right: max(var(--space-6), 3vw); bottom: 104px; z-index: 2; display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4); border-radius: 999px; pointer-events: none;
+  background: color-mix(in srgb, var(--ground) 82%, transparent); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-size: var(--text-sm); color: var(--ink); transition: opacity 400ms ease-out, transform 400ms ease-out; }
+.room-loader.is-done { opacity: 0; transform: translateY(8px); }
+.room-loader .tabular { color: var(--ink-muted); font-family: var(--font-mono); min-width: 4ch; text-align: right; }
+.room-loader svg { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flap-leaf { animation: none; display: none; }
+  .shimmer-text { animation: none; -webkit-text-fill-color: currentColor; background: none; }
+}
