@@ -28,7 +28,7 @@ export function digestTelegram(c: DigestContent, appUrl: string): string {
     lines.push('', `<b>Follow-ups due (${c.followUps.length})</b>`);
     c.followUps.forEach((f) => lines.push(`• ${esc(f.title)} · ${esc(f.company ?? '')}`));
   }
-  lines.push('', `<a href="${esc(appUrl)}">Open dashboard</a>`);
+  lines.push('', `<a href="${esc(`${appUrl}/today`)}">Open dashboard</a>`);
   return lines.join('\n');
 }
 
@@ -44,7 +44,7 @@ export function digestEmailHtml(c: DigestContent, appUrl: string): string {
 <h2 style="margin:0 0 12px">Your morning shortlist</h2>
 ${c.jobs.length ? `<table>${jobRows}</table>` : '<p>No new strong matches today.</p>'}
 ${c.followUps.length ? `<h3>Follow-ups due</h3><ul>${follow}</ul>` : ''}
-<p><a href="${esc(appUrl)}">Open Unslog</a></p></div>`;
+<p><a href="${esc(`${appUrl}/today`)}">Open Unslog</a></p></div>`;
 }
 
 export async function sendTelegram(botToken: string, chatId: string, html: string): Promise<void> {

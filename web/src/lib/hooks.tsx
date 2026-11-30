@@ -2,8 +2,17 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Toast as ToastPrimitive } from 'radix-ui';
 import { ToastItem, ToastViewport, type ToastVariant } from '../components/ui/toast';
 
-/** Load data for a page. `reload()` refetches after an action changes something. */
-export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
+const CHANGED = 'unslog:data-changed';
+
+/** Tell every `live` useAsync that data changed (useAction does this after each success, and the
+ *  3D room does after its own actions), so the room and the page in its panel stay in step. */
+export function notifyDataChanged() {
+  window.dispatchEvent(new Event(CHANGED));
+}
+
+/** Load data for a page. `reload()` refetches after an action changes something. With
+ *  `{ live: true }` it also refetches whenever another part of the app changes data. */
+export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = [], opts: { live?: boolean } = {}) {
   const [state, setState] = useState<{ data: T | null; error: string | null; loading: boolean }>({ data: null, error: null, loading: true });
   const [tick, setTick] = useState(0);
   const fnRef = useRef(fn);
@@ -23,6 +32,11 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   }, [...deps, tick]);
 
   const reload = useCallback(() => setTick((t) => t + 1), []);
+  useEffect(() => {
+    if (!opts.live) return;
+    window.addEventListener(CHANGED, reload);
+    return () => window.removeEventListener(CHANGED, reload);
+  }, [opts.live, reload]);
   return { ...state, reload };
 }
 
@@ -74,6 +88,7 @@ export function useAction() {
       try {
         await fn();
         if (success) toast(success);
+        notifyDataChanged();
         return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));

@@ -8,7 +8,9 @@ each user can read and write.
 
 | Route | Page | What you do there |
 | --- | --- | --- |
-| `/` | Today | Morning summary: funnel, top matches, follow-ups due, source health |
+| `/` | Landing | The public story (night shift, demo, board, map, FAQ). Shown to everyone, signed in or not; signed in, every call to action opens your room |
+| `/signin` | Sign in | One-time email link or Google (approved testers) |
+| `/today` | Today | Morning summary: funnel, top matches, follow-ups due, source health. The desk station in the 3D room |
 | `/jobs` | Jobs | Search and filter every matched job; dismiss or restore |
 | `/jobs/:id` | Job detail | Why it fits, description, drafts (edit and copy), people at the company, application status, notes, interviews |
 | `/pipeline` | Pipeline | Board of your applications by stage; change stage from each card |
