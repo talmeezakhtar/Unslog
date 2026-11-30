@@ -1,37 +1,71 @@
 /*
- * Design tokens. Restyle the whole app from here: colours, type, spacing.
- * Glass-and-gradient system: neutral ink/paper chrome throughout (buttons, borders, text),
- * colour lives in the ambient background glow and in the handful of signals that encode real
- * data — the fit score's fill, visa/attention tags, destructive/good status. One indigo accent
- * (--action) carries primary intent; it doubles as a stop colour in the ambient glow so the
- * accent and the background read as one material, not two.
- * Radii, the five chart hues, and --focus's base colour are shared with the Tailwind/shadcn
- * tokens defined in app.css (--radius, --chart-1..5, --primary) so the hand-rolled component
- * CSS below and the Tailwind-driven sign-up screen stay one system.
+ * Design tokens: "The Night Shift". Restyle the whole app from here.
+ *
+ * Two themes, one system. Morning (warm paper, light) and Night (deep ink, dark). The theme
+ * follows the time in Dubai by default (lib/theme.tsx) and can be pinned by the user. A section
+ * can also pin its own theme with data-theme (the landing page runs night → morning). Every
+ * colour below is defined in both themes, so components never branch on theme themselves.
+ *
+ * One accent: signal orange, the colour of sunrise. --action fills things (buttons, score
+ * fills, the logo tile); --action-text is the same hue tuned to pass 4.5:1 as text on the
+ * ground; --action-ink is the text colour on an orange fill. --attention is night blue, for
+ * follow-ups due and duplicates, so it never competes with orange.
  */
+:root,
+:root[data-theme='morning'],
+[data-theme='morning'] {
+  color-scheme: light;
+  --ground: oklch(0.982 0.007 80);
+  --surface: oklch(0.997 0.003 80);
+  --surface-sunken: oklch(0.952 0.009 75);
+  --ink: oklch(0.21 0.03 265);
+  --ink-muted: oklch(0.47 0.025 265);
+  --line: oklch(0.9 0.012 75);
+  --line-strong: oklch(0.79 0.015 75);
+
+  --action: oklch(0.68 0.19 45);
+  --action-text: oklch(0.53 0.17 40);
+  --action-ink: oklch(0.18 0.03 265);
+  --action-soft: oklch(0.95 0.04 60);
+  --attention: oklch(0.5 0.14 255);
+  --attention-soft: oklch(0.95 0.03 255);
+  --danger: oklch(0.55 0.21 27);
+  --good: oklch(0.55 0.13 155);
+  --series-1: oklch(0.6 0.03 265);
+  --series-2: oklch(0.68 0.19 45);
+
+  --shadow: 0 1px 2px oklch(0.21 0.03 265 / 0.06), 0 12px 32px -16px oklch(0.21 0.03 265 / 0.18);
+}
+
+:root[data-theme='night'],
+[data-theme='night'] {
+  color-scheme: dark;
+  --ground: oklch(0.165 0.03 265);
+  --surface: oklch(0.215 0.032 265);
+  --surface-sunken: oklch(0.135 0.026 265);
+  --ink: oklch(0.95 0.012 80);
+  --ink-muted: oklch(0.74 0.025 265);
+  --line: oklch(0.3 0.03 265);
+  --line-strong: oklch(0.42 0.035 265);
+
+  --action: oklch(0.74 0.17 52);
+  --action-text: oklch(0.8 0.15 58);
+  --action-ink: oklch(0.18 0.03 265);
+  --action-soft: oklch(0.3 0.07 50);
+  --attention: oklch(0.78 0.11 245);
+  --attention-soft: oklch(0.29 0.06 255);
+  --danger: oklch(0.72 0.18 25);
+  --good: oklch(0.76 0.14 155);
+  --series-1: oklch(0.6 0.03 265);
+  --series-2: oklch(0.74 0.17 52);
+
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 16px 40px -16px oklch(0 0 0 / 0.55);
+}
+
 :root {
-  --ground: oklch(0.986 0.002 260);
-  --surface: oklch(1 0 0);
-  --surface-sunken: oklch(0.96 0.003 260);
-  --ink: oklch(0.145 0 0);
-  --ink-muted: oklch(0.47 0.01 260);
-  --line: oklch(0.9 0.004 260);
-  --line-strong: oklch(0.78 0.006 260);
-
-  --action: oklch(0.55 0.21 276);
-  --action-ink: oklch(0.99 0 0);
-  --action-soft: oklch(0.95 0.03 276);
-  --attention: oklch(0.52 0.19 332);
-  --attention-soft: oklch(0.95 0.03 332);
-  --danger: oklch(0.577 0.245 27.325);
-  --good: oklch(0.6 0.13 155);
-  /* The hand-rolled SVG charts' two-series fills (Insights page) — distinct from Tailwind's --chart-1..5. */
-  --series-1: oklch(0.55 0.02 260);
-  --series-2: oklch(0.75 0.14 70);
-
-  --font-display: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-body: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Type scale (1.25 ratio) */
   --text-xs: 0.8rem;
@@ -40,6 +74,7 @@
   --text-lg: 1.25rem;
   --text-xl: 1.563rem;
   --text-2xl: 2.441rem;
+  --text-3xl: 3.815rem;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -48,6 +83,7 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+  --space-8: 80px;
 
-  --focus: 0 0 0 3px color-mix(in srgb, var(--action) 45%, transparent);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--action) 55%, transparent);
 }

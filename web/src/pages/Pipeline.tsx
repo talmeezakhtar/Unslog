@@ -20,7 +20,7 @@ const inLane = (a: Application, lane: ApplicationStatus | 'closed') =>
   lane === 'closed' ? a.status === 'rejected' || a.status === 'withdrawn' : a.status === lane;
 
 export function Pipeline() {
-  const apps = useAsync(applications);
+  const apps = useAsync(applications, [], { live: true });
   const act = useAction();
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropLane, setDropLane] = useState<ApplicationStatus | 'closed' | null>(null);
@@ -52,7 +52,7 @@ export function Pipeline() {
       ) : all.length === 0 ? (
         <section className="panel">
           <p>
-            Nothing here yet. Save or apply to jobs from <Link to="/">Today</Link> or <Link to="/jobs">Jobs</Link> and they'll show up here.
+            Nothing here yet. Save or apply to jobs from <Link to="/today">Today</Link> or <Link to="/jobs">Jobs</Link> and they'll show up here.
           </p>
         </section>
       ) : (

@@ -1,0 +1,107 @@
+import { applications, jobFeed, outreachLog, setApplicationStatus, setDismissed, topMatches } from './api';
+import { DEMO } from './demo';
+import type { ApplicationStatus } from './types';
+
+/*
+ * What the Morning Room's stations show, flattened to just what the 3D needs. Real data comes
+ * from the same API calls the pages use; in the dev-only ?demo preview it comes from the
+ * in-memory sample below, and actions change that sample so the interactions can be tried.
+ */
+
+export type RoomCard = { matchId: string; jobId: string; title: string; company: string; city: string; score: number | null };
+export type RoomApp = { jobId: string; title: string; company: string; status: ApplicationStatus };
+export type RoomData = { desk: RoomCard[]; wall: RoomCard[]; board: RoomApp[]; sent: number; replied: number; cities: Array<{ city: string; jobs: number }> };
+
+export const EMPTY_ROOM: RoomData = { desk: [], wall: [], board: [], sent: 0, replied: 0, cities: [] };
+
+function countCities(cards: RoomCard[]) {
+  const by = new Map<string, number>();
+  for (const c of cards) if (c.city) by.set(c.city, (by.get(c.city) ?? 0) + 1);
+  return [...by.entries()].map(([city, jobs]) => ({ city, jobs })).sort((a, b) => b.jobs - a.jobs);
+}
+
+async function live(): Promise<RoomData> {
+  const [top, feed, apps, sent] = await Promise.all([
+    topMatches(5),
+    jobFeed({ view: 'new', sort: 'newest', page: 0, pageSize: 60 }),
+    applications(),
+    outreachLog(),
+  ]);
+  const card = (m: (typeof top)[number]): RoomCard => ({
+    matchId: m.id,
+    jobId: m.job_id,
+    title: m.job.title,
+    company: m.job.company?.name ?? 'Company not listed',
+    city: m.job.city ?? '',
+    score: m.score,
+  });
+  const wall = feed.rows.map(card);
+  return {
+    desk: top.map(card),
+    wall: wall.slice(0, 9),
+    board: apps.filter((a) => a.job).map((a) => ({ jobId: a.job_id, title: a.job!.title, company: a.job!.company?.name ?? '', status: a.status })),
+    sent: sent.length,
+    replied: sent.filter((o) => o.status === 'replied').length,
+    cities: countCities(wall),
+  };
+}
+
+/* ---------- dev-only sample, so the room can be tried without a database ---------- */
+
+const sample: RoomData = {
+  desk: [
+    ['Senior Backend Developer', 'Logistics group', 'Dubai', 88],
+    ['Full Stack Engineer', 'Fintech startup', 'Dubai', 84],
+    ['Platform Engineer', 'Airline group', 'Dubai', 79],
+    ['Data Engineer', 'Bank', 'Abu Dhabi', 76],
+    ['Node.js Developer', 'Agency', 'Sharjah', 71],
+  ].map(([title, company, city, score], i) => ({ matchId: `m${i}`, jobId: `j${i}`, title: String(title), company: String(company), city: String(city), score: Number(score) })),
+  wall: [],
+  board: [
+    { jobId: 'a1', title: 'Backend Engineer', company: 'Retail group', status: 'applied' },
+    { jobId: 'a2', title: 'Software Engineer II', company: 'Telecom', status: 'follow_up_due' },
+    { jobId: 'a3', title: 'Node.js Engineer', company: 'Payments startup', status: 'interview' },
+    { jobId: 'a4', title: 'DevOps Engineer', company: 'Logistics', status: 'saved' },
+  ],
+  sent: 5,
+  replied: 2,
+  cities: [],
+};
+sample.wall = [
+  ...sample.desk,
+  ...['Frontend Developer', 'QA Engineer', 'Cloud Architect', 'iOS Developer'].map((title, i) => ({ matchId: `w${i}`, jobId: `w${i}`, title, company: 'Sample company', city: ['Dubai', 'Abu Dhabi', 'Dubai', 'Al Ain'][i]!, score: 60 + i * 3 })),
+];
+sample.cities = countCities(sample.wall);
+
+export async function roomData(): Promise<RoomData> {
+  if (DEMO) return structuredClone(sample);
+  return live();
+}
+
+/** Save a match to the pipeline (it leaves the desk and lands in Saved on the board). */
+export async function saveFromDesk(card: RoomCard): Promise<void> {
+  if (DEMO) {
+    sample.desk = sample.desk.filter((c) => c.matchId !== card.matchId);
+    sample.board.unshift({ jobId: card.jobId, title: card.title, company: card.company, status: 'saved' });
+    return;
+  }
+  await setApplicationStatus(card.jobId, 'saved');
+}
+
+/** Dismiss a match (it leaves the desk; it can be restored from Jobs → Dismissed). */
+export async function dismissFromDesk(card: RoomCard): Promise<void> {
+  if (DEMO) {
+    sample.desk = sample.desk.filter((c) => c.matchId !== card.matchId);
+    return;
+  }
+  await setDismissed(card.matchId, true);
+}
+
+export async function moveOnBoard(app: RoomApp, status: ApplicationStatus): Promise<void> {
+  if (DEMO) {
+    const a = sample.board.find((x) => x.jobId === app.jobId);
+    if (a) a.status = status;
+    return;
+  }
+  await setApplicationStatus(app.jobId, status);
+}

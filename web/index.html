@@ -3,12 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Unslog: job hunting, minus the grind" />
+    <meta name="description" content="While Dubai sleeps, Unslog finds your next job: a free, open-source copilot that collects UAE jobs overnight, filters by your visa and cities, scores them and drafts the note." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Unslog: while Dubai sleeps, it finds your next job" />
+    <meta property="og:description" content="Free, open-source job-hunt copilot for the UAE. Collects, filters, scores and drafts overnight. You review and send." />
+    <!-- Relative so it works on any domain; swap for an absolute URL once the site has its canonical domain. -->
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Unslog</title>
+    <meta name="theme-color" content="#0d1220" />
+    <script>
+      // Same rule as lib/theme.tsx, run before first paint: a pinned choice, else the time in Dubai.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('unslog-theme'); } catch (e) {}
+        if (t !== 'night' && t !== 'morning') {
+          var h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Dubai' }).format(new Date()));
+          t = h >= 7 && h < 19 ? 'morning' : 'night';
+        }
+        document.documentElement.dataset.theme = t;
+        if (t === 'morning') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#faf7f2');
+      })();
+    </script>
+    <title>Unslog: your UAE job hunt, done overnight</title>
   </head>
   <body>
     <div id="root"></div>

@@ -8,7 +8,7 @@ web
 
 ## Users
 
-A single primary user: the owner, actively job-hunting in the UAE (Dubai). They sign in themselves each morning, review what the pipeline found overnight, and decide what to act on. Built first for the owner's own job search; the codebase optionally supports a handful of additional named users via `ALLOWED_USER_IDS`, but the dashboard is designed around one person's daily routine, not a multi-tenant audience.
+People actively job-hunting in the UAE (mostly Dubai). Unslog was built for the owner's own search and is now open to the public as a free, multi-tenant tool: each user signs in, sets their profile, and reviews what the pipeline found overnight each morning. Many will be on phones, often mid-range Android on mobile data.
 
 ## Product Purpose
 
@@ -28,7 +28,7 @@ Most job-search tooling is either a job board (search, don't filter or draft) or
 
 ## Capabilities and Constraints
 
-- Dashboard is React 19 + Vite + TypeScript, plain CSS (tokens.css + app.css), no component library.
+- Dashboard is React 19 + Vite + TypeScript. Styling is tokens.css + app.css with Tailwind 4 and a few shadcn/Radix primitives (toast, dialog). 3D is React Three Fiber + drei on one shared canvas.
 - Data source is Supabase Postgres via RLS-protected anon key in the browser; never the service_role key.
 - The AI "why it fits" / draft text is model-generated from the job posting and the user's profile — must stay clearly distinguishable as AI output the user edits before sending, not final copy sent automatically.
 - Visa status and residency rules are functionally significant (e.g. "UAE residents only" jobs are filtered for visit-visa holders) — not just cosmetic tags.
@@ -36,7 +36,7 @@ Most job-search tooling is either a job board (search, don't filter or draft) or
 
 ## Brand Commitments
 
-Renamed from "Callback" to **Unslog** (user-provided rename, 2026-10-09), with a new mark: a rounded-square tile holding an up-right arrow and two underline bars (user-supplied brand sheet). The source sheet pairs the arrow in a second accent (signal orange) against an ink or orange tile; built instead as a single-accent mark — tile and arrow+bars both ride the app's one committed accent color (jet red) — to keep the system's existing One Accent Rule rather than introducing a second brand color. The mark's accent rides `var(--action)`/`var(--action-ink)` rather than fixed hex values (except the standalone `public/favicon.svg`, which can't read CSS custom properties and is hand-kept in sync). Wordmark text is "Unslog". Old name/mark are fully retired, not a visual-only reskin.
+Name: **Unslog**. Mark: a rounded-square tile holding an up-right arrow and two underline bars. The tile is **signal orange** with dark-ink strokes, the pairing on the original Unslog brand sheet (2026-11-30: the earlier single-accent violet/indigo build is retired). The mark rides `var(--action)` / `var(--action-ink)` except `public/favicon.svg`, which is hand-kept in sync. Visual direction: "The Night Shift" (see DESIGN.md and docs/13-redesign-plan.md).
 
 ## Evidence on Hand
 
@@ -44,7 +44,7 @@ Real UI is implemented for all pages and screenshotted with sample data in `docs
 
 ## Product Principles
 
-- One person's daily tool, not a sales surface: every screen should optimize for a fast, low-friction daily review, not for persuading a new visitor.
+- Two surfaces, two jobs: the public landing page persuades (Persuade mode, 3D story); everything after sign-in is the "Morning Room", a fully 3D workspace (Operate mode) that must still keep the daily review fast, with a keyboard and 2D path for every action.
 - The user stays in control: AI scores and drafts are suggestions to review/edit, never auto-sent — the UI should keep that boundary visually obvious.
 - Trustworthy triage over decoration: fit scores, visa/residency flags, and salary data are decision-making signals first; style should make them easier to scan, not harder.
 - Works with nothing configured: empty/unconfigured states (no AI key, no sources) are a normal, expected state, not an error condition, and should look intentional.

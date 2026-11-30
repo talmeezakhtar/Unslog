@@ -6,7 +6,8 @@ import { signInWithGmail } from '../lib/supabase';
 import type { Profile, Secrets, TargetCompany } from '../lib/types';
 import { ChipInput, ErrorBox, Loading } from '../components/ui';
 
-const EMPTY: Omit<Profile, 'user_id'> = {
+/** A new profile's starting values (also used by onboarding). */
+export const EMPTY: Omit<Profile, 'user_id'> = {
   full_name: '',
   headline: '',
   skills: [],

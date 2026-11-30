@@ -13,7 +13,7 @@ const collectorName = (c: string) => COLLECTOR_NAME[c] ?? (c.startsWith('ats:') 
 export function Today() {
   const me = useAsync(profile);
   const summary = useAsync(todaySummary);
-  const top = useAsync(() => topMatches(10));
+  const top = useAsync(() => topMatches(10), [], { live: true });
   const due = useAsync(followUpsDue);
   const health = useAsync(collectorHealth);
   const save = useAction();

@@ -17,7 +17,7 @@ export function Jobs() {
     return () => window.clearTimeout(t);
   }, [search]);
 
-  const feed = useAsync(() => jobFeed(f), [JSON.stringify(f)]);
+  const feed = useAsync(() => jobFeed(f), [JSON.stringify(f)], { live: true });
   const act = useAction();
   const [reviewId, setReviewId] = useState<string | null>(null);
   const closeReview = () => {
